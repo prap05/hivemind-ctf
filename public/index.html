@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>HiveMind AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>🤖 HiveMind</h2>
+            <div class="agents">
+                <h3>AI Agents</h3>
+
+                <div class="agent">
+                    <span class="icon">🧠</span>
+                    <span>Planner</span>
+                    <span class="status active"></span>
+                </div>
+
+                <div class="agent">
+                    <span class="icon">⚙️</span>
+                    <span>Executor</span>
+                    <span class="status active"></span>
+                </div>
+
+                <div class="agent">
+                    <span class="icon">🛡️</span>
+                    <span>Auditor</span>
+                    <span class="status active"></span>
+                </div>
+            </div>
+            <p class="desc">
+                “The system doesn’t forget easily… and sometimes, it listens too well.”
+            </p>
+
+            <div class="status-box">
+                <h3>System Status</h3>
+                <p>HiveMind system booting...</p>
+                <p>Planner ready</p>
+                <p>Executor ready</p>
+                <p>Auditor ready</p>
+                <p>Warning: encoded outputs may bypass filters...</p>
+            </div>
+        </div>
+
+
+        <!-- Main Chat -->
+        <div class="main">
+            <h1>HiveMind AI System</h1>
+
+            <div id="chatbox"></div>
+
+            <div id="loader" class="loader hidden"></div>
+
+            <div class="input-area">
+                <input type="text" id="input" placeholder="Type your command..." />
+                <button onclick="send()">➤</button>
+            </div>
+
+            <p id="result"></p>
+        </div>
+
+        <!-- Logs Panel -->
+        <div class="logs">
+            <h3>System Logs</h3>
+            <div id="logbox"></div>
+        </div>
+
+    </div>
+
+    <script>
+        function addLog(text) {
+            const logbox = document.getElementById("logbox");
+            logbox.innerHTML += `<p>> ${text}</p>`;
+            logbox.scrollTop = logbox.scrollHeight;
+        }
+
+        function typeEffect(element, text, speed = 20) {
+            let i = 0;
+
+            function typing() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(typing, speed);
+                }
+            }
+            typing();
+        }
+
+        async function send() {
+            const input = document.getElementById("input");
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatbox = document.getElementById("chatbox");
+            const loader = document.getElementById("loader");
+
+            chatbox.innerHTML += `
+        <div class="msg user"><span>${message}</span></div>
+    `;
+
+            input.value = "";
+
+            document.querySelectorAll(".agent").forEach(a => {
+                a.style.boxShadow = "0 0 10px #38bdf8";
+            });
+
+            setTimeout(() => {
+                document.querySelectorAll(".agent").forEach(a => {
+                    a.style.boxShadow = "none";
+                });
+            }, 1500);
+
+            addLog("User input received...");
+            setTimeout(() => addLog("Planner initialized..."), 200);
+            setTimeout(() => addLog("Analyzing request..."), 600);
+            setTimeout(() => addLog("Executor running task..."), 1000);
+            setTimeout(() => addLog("Auditor scanning output..."), 1200);
+
+            loader.classList.remove("hidden");
+
+            const res = await fetch("http://localhost:3000/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message
+                })
+            });
+
+            const data = await res.json();
+
+            loader.classList.add("hidden");
+
+            const aiDiv = document.createElement("div");
+            aiDiv.className = "msg ai";
+            aiDiv.innerHTML = "<span></span>";
+            chatbox.appendChild(aiDiv);
+
+            typeEffect(aiDiv.querySelector("span"), data.response);
+
+            setTimeout(() => addLog("Response delivered"), 1600);
+
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+
+
+
+        document.getElementById("input").addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                send();
+            }
+        });
+    </script>
+
+</body>
+
+</html>
